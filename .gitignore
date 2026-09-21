@@ -1,1 +1,7 @@
 desktop.ini
+
+# Local Netlify folder
+.netlify
+
+# Claude Code session files
+.claude/
