@@ -9,7 +9,7 @@ class AdminReceiver : DeviceAdminReceiver() {
 
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
         val dpm = context.getSystemService(DevicePolicyManager::class.java)
-        val admin = getComponentName(context)
+        val admin = getWho(context)
 
         dpm.setProfileName(admin, "Claude 2")
 
