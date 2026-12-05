@@ -1,6 +1,7 @@
 package app.dualprofile
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
@@ -24,6 +25,7 @@ class MainActivity : Activity() {
         }
         val status = TextView(this).apply { textSize = 18f }
         val button = Button(this)
+        val deleteButton = Button(this).apply { text = "ลบโปรไฟล์นี้" }
         layout.addView(status)
         layout.addView(button)
         setContentView(layout)
@@ -37,6 +39,8 @@ class MainActivity : Activity() {
                     ?.let(::startActivity)
                     ?: Toast.makeText(this, "ไม่พบ Play Store ในโปรไฟล์", Toast.LENGTH_LONG).show()
             }
+            layout.addView(deleteButton)
+            deleteButton.setOnClickListener { confirmDelete(dpm) }
         } else {
             status.text = "ยังไม่ได้สร้าง Work Profile\nกดปุ่มเพื่อสร้างพื้นที่แยกสำหรับ Claude บัญชีที่ 2"
             button.text = "สร้าง Work Profile"
@@ -54,5 +58,15 @@ class MainActivity : Activity() {
             return
         }
         startActivityForResult(intent, 1)
+    }
+
+    /** ลบ Work Profile ทั้งก้อน (Claude ตัวที่ 2 และข้อมูลในโปรไฟล์จะหายหมด) */
+    private fun confirmDelete(dpm: DevicePolicyManager) {
+        AlertDialog.Builder(this)
+            .setTitle("ลบโปรไฟล์?")
+            .setMessage("แอปและข้อมูลทั้งหมดในโปรไฟล์นี้จะถูกลบถาวร (Claude บัญชีหลักไม่กระทบ)")
+            .setPositiveButton("ลบ") { _, _ -> dpm.wipeData(0) }
+            .setNegativeButton("ยกเลิก", null)
+            .show()
     }
 }
